@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://hzmfqjclzysylgyvkjck.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F1A5A">
+<title>CHAMPION · Хто доєднався</title>
+<link rel="icon" href="mark.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="login" id="login" hidden>
+  <img src="mark.png" alt="CHAMPION" width="92" height="92">
+  <h1>Хто доєднався</h1>
+  <p>Вхід лише для власника клубу</p>
+  <form id="phone-form">
+    <label for="phone">Номер телефону</label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 67 123 45 67" required>
+    <button class="go" type="submit">Отримати код</button>
+  </form>
+  <form id="code-form" hidden>
+    <label for="code">Код із SMS</label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр" required>
+    <button class="go" type="submit">Увійти</button>
+    <div class="links">
+      <button type="button" id="again" disabled>Надіслати ще раз</button>
+      <button type="button" id="other">Інший номер</button>
+    </div>
+  </form>
+  <p class="msg" id="msg" role="alert"></p>
+  <p class="note">Той самий номер і код із SMS, що й у додатку.</p>
+</main>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <img src="mark.png" alt="" width="44" height="44">
+    <div class="brand">CHAMPION<small>Хто доєднався</small></div>
+    <div class="live" id="live"><i></i><span>Завантажую…</span></div>
+    <button id="exit">Вийти</button>
+  </header>
+  <section class="tiles" id="tiles" aria-label="Підсумок"></section>
+  <div class="cols">
+    <section>
+      <div class="bar">
+        <h2>Стрічка</h2>
+        <div class="seg" id="seg" role="group" aria-label="Що показувати">
+          <button data-f="all" aria-pressed="true">Усе</button>
+          <button data-f="kid" aria-pressed="false">Нові діти</button>
+          <button data-f="parent" aria-pressed="false">Батьки</button>
+          <button data-f="coach" aria-pressed="false">Тренери</button>
+        </div>
+      </div>
+      <div id="feed"></div>
+      <button class="more" id="more" hidden>Показати раніше</button>
+    </section>
+    <aside class="side">
+      <h2>За тренерами</h2>
+      <p>У скількох дітей батьки вже в додатку</p>
+      <div id="coaches"></div>
+    </aside>
+  </div>
+  <p class="sr" id="say" role="status"></p>
+</div>
+<noscript><p class="msg">Для роботи сайту потрібен JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
