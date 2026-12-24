@@ -69,7 +69,11 @@ async function token(force = false) {
     const s = read(SESSION);
     if (!s) throw new ApiError(401, { message: 'no session' });
     if (s.refresh !== before.refresh) return s.access; // уже оновила інша вкладка
-    const fresh = await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh });
+    const fresh = await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh }).catch((e) => {
+      // Сервер відмовив (не обрив зв’язку й не перевантаження) — цим входом уже не скористатись
+      if (e.status >= 400 && e.status < 500 && e.status !== 429) throw new ApiError(401, { message: e.message });
+      throw e;
+    });
     saveSession(fresh);
     return fresh.access_token;
   };
@@ -199,7 +203,7 @@ function load() {
       if (document.visibilityState === 'visible') localStorage.setItem(SEEN, JSON.stringify(newest));
       return true;
     } catch (e) {
-      const auth = e instanceof ApiError && (e.status === 401 || e.code === 'NO_ACCESS' || /^(refresh_token|session|bad_jwt|user_)/.test(e.code ?? ''));
+      const auth = e instanceof ApiError && (e.status === 401 || e.code === 'NO_ACCESS');
       if (auth) {
         await signOut(e.code === 'NO_ACCESS' ? errorText(e) : 'Увійдіть ще раз.');
         return false;
