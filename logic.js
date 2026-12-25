@@ -53,6 +53,15 @@ function batches(kids) {
   return out;
 }
 
+const PHONES = [['ios', 'iPhone'], ['android', 'Android'], ['unknown', 'Невідомо']];
+
+/** Підсумок телефонів: порядок сталий, відсоток — від усіх батьків. Стара відповідь сервера без телефонів — null */
+export function phoneShares(phones) {
+  if (!phones) return null;
+  const total = PHONES.reduce((sum, [kind]) => sum + phones[kind], 0);
+  return { total, rows: PHONES.map(([kind, label]) => ({ kind, label, n: phones[kind], pct: total ? Math.round((phones[kind] / total) * 100) : 0 })) };
+}
+
 function parentItem(p) {
   const text = p.self
     ? p.first ? 'тепер у додатку, дитину додано самостійно' : 'ще одна дитина, додано самостійно'
@@ -66,6 +75,7 @@ function parentItem(p) {
     text,
     first: p.first,
     self: p.self,
+    phone: p.phone === 'ios' ? 'iPhone' : p.phone === 'android' ? 'Android' : null,
     place: join(`Дитина: ${p.kid}`, p.group, p.coach && `тренер ${p.coach}`, p.city),
   };
 }

@@ -1,5 +1,5 @@
 import { PUBLIC_KEY, URL_BASE } from './config.js';
-import { buildItems, byDay, clock, kidsWord, matches, normalizePhone, todayCounts } from './logic.js';
+import { buildItems, byDay, clock, kidsWord, matches, normalizePhone, phoneShares, todayCounts } from './logic.js';
 
 const $ = (id) => document.getElementById(id);
 const SESSION = 'champion.panel.session';
@@ -97,7 +97,7 @@ function showLogin(text = '') {
   stop();
   state.data = null;
   state.items = [];
-  for (const id of ['tiles', 'feed', 'coaches']) $(id).replaceChildren(); // імена не лишаються на сторінці
+  for (const id of ['tiles', 'feed', 'coaches', 'phones-list']) $(id).replaceChildren(); // імена не лишаються на сторінці
   $('app').hidden = true;
   $('login').hidden = false;
   $('phone-form').hidden = false;
@@ -274,7 +274,7 @@ function row(it, now) {
   const isNew = it.at > state.seen;
   const list = it.type === 'kid' && !single;
   const opened = list && state.open.has(it.key);
-  const right = el('span', 'r', isNew && el('span', 'new', 'Нове'), list && el('span', 'nm', 'Імена'), list && icon('M6 9.500l6 6 6-6'));
+  const right = el('span', 'r', it.phone && el('span', 'ph', it.phone), isNew && el('span', 'new', 'Нове'), list && el('span', 'nm', 'Імена'), list && icon('M6 9.500l6 6 6-6'));
   const inner = [
     el('span', 't', now - it.at < 3 * 60_000 ? 'щойно' : clock(it.at)),
     el('span', 'ic', icon(...ICONS[it.type])),
@@ -302,6 +302,22 @@ function drawFeed(now) {
   $('more').hidden = !state.data.more;
 }
 
+function drawPhones() {
+  const s = phoneShares(state.data.phones);
+  $('phones').hidden = !s?.total;
+  if (!s) return;
+  const bar = el('div', 'split', ...s.rows.filter((r) => r.n).map((r) => {
+    const part = el('b', r.kind);
+    part.style.flexGrow = r.n;
+    return part;
+  }));
+  bar.setAttribute('aria-hidden', 'true'); // ті самі числа — у рядках нижче
+  $('phones-list').replaceChildren(
+    bar,
+    ...s.rows.map((r) => el('div', 'pr', el('i', r.kind), el('span', '', r.label), el('b', '', String(r.n)), el('em', '', `${r.pct}%`))),
+  );
+}
+
 function drawCoaches() {
   $('coaches').replaceChildren(
     ...state.data.by_coach.map((c) => {
@@ -322,6 +338,7 @@ function draw() {
   if (!state.data) return;
   const now = Date.now();
   drawTiles(now);
+  drawPhones();
   drawFeed(now);
   drawCoaches();
 }

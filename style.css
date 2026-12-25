@@ -33,7 +33,10 @@ header img{width:44px;height:44px;object-fit:contain}
 .meter b{display:block;height:100%;border-radius:4px;background:var(--green)}
 .tile .meter{margin-top:14px}
 
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:22px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:auto 1fr;gap:22px;align-items:start}
+.main{grid-column:1;grid-row:1/-1}
+.phones{grid-column:2;grid-row:1}
+.coaches{grid-column:2}
 h2{font-size:20px;font-weight:600;margin:0}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
@@ -76,6 +79,15 @@ button.row:hover{background:rgba(255,255,255,.035)}
 .co.none div:first-child{margin-bottom:0}
 .co em{font-style:normal;color:var(--text2);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 
+.split{display:flex;gap:2px;height:8px;margin-bottom:10px}
+.split b{min-width:4px;border-radius:4px}
+.ios{background:var(--blue)}.android{background:var(--green)}.unknown{background:var(--text3)}
+.pr{display:grid;grid-template-columns:10px minmax(0,1fr) auto 46px;gap:10px;align-items:center;padding:7px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.pr:last-child{padding-bottom:0}
+.pr i{width:10px;height:10px;border-radius:3px}
+.pr b{font-weight:600}
+.pr em{font-style:normal;color:var(--text2);font-size:14px;text-align:right}
+
 .login{max-width:380px;margin:0 auto;padding:9vh 22px 32px;text-align:center}
 .login img{width:92px;height:92px;object-fit:contain}
 .login h1{font-size:25px;font-weight:600;margin:18px 0 6px}
@@ -92,7 +104,7 @@ button.row:hover{background:rgba(255,255,255,.035)}
 .login .note{font-size:14px;margin-top:18px}
 [hidden]{display:none!important}
 
-@media (max-width:1020px){.cols{grid-template-columns:minmax(0,1fr)}.tile.wide{grid-column:1/-1;order:-1}.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1020px){.cols{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.main,.phones,.coaches{grid-column:1;grid-row:auto}.tile.wide{grid-column:1/-1;order:-1}.tiles{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){
   .wrap{padding:16px 16px 44px}
   header{gap:11px}
@@ -108,6 +120,7 @@ button.row:hover{background:rgba(255,255,255,.035)}
   .ic{display:none}
   .m::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:2px;background:var(--gold)}
   .parent .m::before{background:var(--green)}.coach .m::before{background:var(--blue)}
+  .r:has(.ph){flex-direction:column-reverse;align-items:flex-end;gap:4px;font-size:13px}
   .names{padding:0 13px 14px 67px;grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
