@@ -1,5 +1,6 @@
 import { PUBLIC_KEY, URL_BASE } from './config.js';
-import { buildItems, byDay, clock, kidsWord, matches, normalizePhone, phoneShares, todayCounts } from './logic.js';
+import { backup, eventDays, MARKS, mark, space, status, weekCounts } from './watch.js';
+import { buildItems, byDay, clock, dayLabel, kidsWord, matches, normalizePhone, phoneShares, todayCounts } from './logic.js';
 
 const $ = (id) => document.getElementById(id);
 const SESSION = 'champion.panel.session';
@@ -30,6 +31,10 @@ const ICONS = {
   kid: [circle(10, 8, 3.6), 'M3.5 19.5c.6-3.6 3.2-5.6 6.500-5.6s5.900 2 6.500 5.600M19 7.500v5M16.500 10h5'],
   parent: [circle(8.5, 8, 3.2), circle(17, 10.5, 2.3), 'M2.500 19c.5-3.400 2.900-5.200 6-5.200s5.500 1.800 6 5.200M16.800 15.300c2.500 0 4.200 1.300 4.700 3.700'],
   coach: ['M12 3.500l7 2.700v5.300c0 4.300-2.900 7.400-7 9-4.100-1.600-7-4.700-7-9V6.200z', 'M9 12l2.200 2.200L15.200 10'],
+  break: ['M12 4l9 16H3z', 'M12 10v4.500', 'M12 17.300v.1'],
+  security: ['M12 3.500l7 2.700v5.300c0 4.300-2.900 7.400-7 9-4.100-1.600-7-4.700-7-9V6.200z', 'M12 8.500v4', 'M12 15.500v.1'],
+  limit: ['M4 7c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3z', 'M4 7v10c0 1.700 3.600 3 8 3s8-1.300 8-3V7', 'M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3'],
+  people: [circle(10, 8, 3.6), 'M3.5 19.5c.6-3.600 3.200-5.600 6.500-5.600s5.900 2 6.500 5.600', 'M19.500 8v4', 'M19.500 15v.1'],
 };
 
 // ---------- Вхід ----------
@@ -97,7 +102,8 @@ function showLogin(text = '') {
   stop();
   state.data = null;
   state.items = [];
-  for (const id of ['tiles', 'feed', 'coaches', 'phones-list']) $(id).replaceChildren(); // імена не лишаються на сторінці
+  state.watch = null;
+  for (const id of ['tiles', 'feed', 'coaches', 'phones-list', 'w-tiles', 'w-space', 'w-feed', 'w-checks']) $(id).replaceChildren(); // імена не лишаються на сторінці
   $('app').hidden = true;
   $('login').hidden = false;
   $('phone-form').hidden = false;
@@ -164,7 +170,7 @@ async function signOut(text) {
 $('exit').onclick = () => signOut();
 
 // ---------- Дані ----------
-const state = { days: 14, data: null, items: [], filter: 'all', open: new Set(), seen: 0, error: false, at: 0 };
+const state = { tab: 'people', watch: null, days: 14, data: null, items: [], filter: 'all', open: new Set(), seen: 0, error: false, at: 0 };
 let timer;
 let loading = null;
 
@@ -173,13 +179,12 @@ function stop() {
   timer = undefined;
 }
 
-async function fetchData() {
-  const body = { p_days: state.days, p_known: state.data?.mark ?? null };
+async function rpc(name, body) {
   try {
-    return await post('/rest/v1/rpc/club_activity', body, await token());
+    return await post(`/rest/v1/rpc/${name}`, body, await token());
   } catch (e) {
     if (e.status !== 401 || !read(SESSION)) throw e;
-    return post('/rest/v1/rpc/club_activity', body, await token(true)); // токен відхилено — оновлюємо один раз
+    return post(`/rest/v1/rpc/${name}`, body, await token(true)); // токен відхилено — оновлюємо один раз
   }
 }
 
@@ -187,7 +192,13 @@ async function fetchData() {
 function load() {
   loading ??= (async () => {
     try {
-      const d = await fetchData();
+      const [d, w] = await Promise.all([
+        rpc('club_activity', { p_days: state.days, p_known: state.data?.mark ?? null }),
+        // Сторож не відповів — «Хто доєднався» працює далі
+        rpc('watch_panel', {}).catch((e) => { if (e.status === 401) throw e; return null; }),
+      ]);
+      if (w) state.watch = w;
+      state.watchError = !w;
       if (!d.same) {
         const known = state.data && new Set(state.items.map((i) => i.key));
         state.data = d;
@@ -329,6 +340,55 @@ function drawCoaches() {
   );
 }
 
+function drawWatch(now) {
+  const w = state.watch;
+  const st = w ? status(w, now) : { level: 'warn', text: 'Немає даних', note: 'Сторож не відповідає, пробую ще' };
+  $('alarm').hidden = st.level === 'ok';
+  if (!w) {
+    $('w-tiles').replaceChildren(el('div', 'tile', el('div', 'l', 'Зараз'), el('div', `v ${st.level}`, st.text), el('div', 'd', st.note)));
+    return;
+  }
+  const n = weekCounts(w.events, now);
+  const db = space(w);
+  const tile = (label, value, note, cls = '') => el('div', 'tile', el('div', 'l', label), el('div', `v ${cls}`, value), el('div', 'd', note));
+  $('w-tiles').replaceChildren(
+    tile('Зараз', st.text, st.note, st.level),
+    tile('Поломки за 7 днів', String(n.breaks), n.open ? `зараз триває: ${n.open}` : n.breaks ? 'усе полагоджено' : 'не було'),
+    tile('Загрози за 7 днів', String(n.attacks), n.attacks ? 'подробиці у стрічці' : 'не помічено'),
+    tile('Копія бази', ...backup(w.last_backup, now)),
+  );
+
+  $('w-space').hidden = !db;
+  if (db) {
+    const g = el('div', `gauge ${db.level}`, meter(db.pct, 100), ...MARKS.map((m) => {
+      const s = el('s', '', el('span', '', `${m}%`));
+      s.style.left = `${m}%`;
+      return s;
+    }));
+    g.firstElementChild.setAttribute('aria-label', `Зайнято ${db.shown}`);
+    $('w-space').replaceChildren(
+      el('h2', '', 'Місце в базі'),
+      el('div', 'big', db.shown, el('small', '', db.size)), g,
+      ...(db.act ? [el('p', 'act', db.act)] : []), el('p', '', db.grows), el('p', '', db.note),
+      el('div', 'files', el('span', '', 'Фото'), el('em', '', db.files)),
+    );
+  }
+
+  $('w-checks').replaceChildren(...w.checks.filter((c) => c.key !== 'db' && c.key !== 'files').map((c) => el('div', 'ck', el('i', c.level), el('span', '', c.label), el('em', '', c.value))));
+
+  const days = eventDays(w.events, now, dayLabel);
+  $('w-feed').replaceChildren(...(days.length
+    ? days.flatMap((d) => [el('div', 'day', d.label), el('div', 'list', ...d.items.map((e) => {
+      const m = mark(e);
+      const cls = m?.done ? 'done' : e.level === 'warn' ? 'soft' : '';
+      return el('div', `ev ${e.kind} ${cls}`, el('div', 'row',
+        el('span', 't', clock(Date.parse(e.at))), el('span', 'ic', icon(...ICONS[e.kind])),
+        el('span', 'x', el('span', 'm', e.title), el('span', 's', e.body)),
+        el('span', 'r', m && el('span', `tag ${m.done ? 'done' : ''}`, m.text))));
+    }))])
+    : [el('div', 'list empty', 'Поки нічого не сталося.')]));
+}
+
 function draw() {
   const live = $('live');
   live.classList.toggle('bad', state.error);
@@ -341,7 +401,18 @@ function draw() {
   drawPhones();
   drawFeed(now);
   drawCoaches();
+  drawWatch(now);
 }
+
+$('tabs').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.tab = b.dataset.t;
+  for (const x of $('tabs').children) x.setAttribute('aria-pressed', String(x === b));
+  $('people').hidden = state.tab !== 'people';
+  $('watch').hidden = state.tab !== 'watch';
+  $('where').textContent = state.tab === 'watch' ? 'Стан додатка' : 'Хто доєднався';
+};
 
 $('seg').onclick = (e) => {
   const b = e.target.closest('button');

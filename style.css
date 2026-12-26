@@ -104,7 +104,41 @@ button.row:hover{background:rgba(255,255,255,.035)}
 .login .note{font-size:14px;margin-top:18px}
 [hidden]{display:none!important}
 
-@media (max-width:1020px){.cols{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.main,.phones,.coaches{grid-column:1;grid-row:auto}.tile.wide{grid-column:1/-1;order:-1}.tiles{grid-template-columns:repeat(3,1fr)}}
+/* Сторож */
+.tabs{display:inline-flex;margin-bottom:20px}
+.tabs button{position:relative}
+.alarm{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#FF8F8F}
+.watch-tiles{grid-template-columns:1.5fr 1fr 1fr 1fr}
+.watch-tiles .v{font-size:29px}
+.v.ok{color:var(--green)}.v.warn{color:var(--gold)}.v.bad{color:#FF8F8F}
+.break .ic,.security .ic{color:#FF8F8F;background:rgba(255,110,110,.15)}
+.limit .ic,.people .ic,.soft .ic{color:var(--gold);background:rgba(245,200,40,.13)}
+.done .ic{color:var(--green);background:rgba(67,217,160,.13)}
+#w-feed .row{align-items:start}
+#w-feed .t{padding-top:2px}
+.tag{font-size:13px;border-radius:8px;padding:3px 9px;white-space:nowrap;background:rgba(245,200,40,.16);color:#FBE39A}
+.tag.done{background:rgba(67,217,160,.16);color:#8FF0CB}
+.ck{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.ck i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--text3)}
+.ck i.ok{background:var(--green)}.ck i.warn{background:var(--gold)}.ck i.bad{background:#FF8F8F}
+.ck em{margin-left:auto;font-style:normal;color:var(--text2);font-size:14px;text-align:right}
+.space{grid-column:2;grid-row:1}
+.space .big{font-size:32px;font-weight:600;letter-spacing:-.6px;line-height:1.1;margin:10px 0 2px}
+.space .big small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--text2);margin-left:6px}
+.gauge{position:relative;margin:16px 0 26px}
+.gauge .meter{height:12px;border-radius:6px}
+.gauge .meter b{border-radius:6px;min-width:4px}
+.gauge.warn .meter{background:rgba(245,200,40,.18)}.gauge.warn .meter b{background:var(--gold)}
+.gauge.bad .meter{background:rgba(255,110,110,.18)}.gauge.bad .meter b{background:#FF8F8F}
+.gauge s{position:absolute;top:-3px;width:2px;height:18px;background:rgba(255,255,255,.6);text-decoration:none}
+.gauge s span{position:absolute;top:21px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--text2);white-space:nowrap}
+.side.space p{margin:0 0 10px;line-height:1.45}
+.side.space p:last-child{margin-bottom:0}
+.side.space p.act{color:#FBE39A}
+.files{border-top:1px solid var(--line);padding-top:11px;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.files em{font-style:normal;color:var(--text2);font-size:14px}
+
+@media (max-width:1020px){.space{grid-column:1;grid-row:auto}.watch-tiles{grid-template-columns:1fr 1fr}.cols{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.main,.phones,.coaches{grid-column:1;grid-row:auto}.tile.wide{grid-column:1/-1;order:-1}.tiles{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){
   .wrap{padding:16px 16px 44px}
   header{gap:11px}
@@ -115,6 +149,8 @@ button.row:hover{background:rgba(255,255,255,.035)}
   .tile{padding:14px 15px 15px}.tile .v{font-size:32px}
   .tile:not(.wide){padding:12px 12px 13px}.tile:not(.wide) .l{font-size:13px;line-height:1.3;min-height:51px}.tile:not(.wide) .v{font-size:28px;margin-top:4px}
   .tile .d,.nm{display:none}
+  .watch-tiles{grid-template-columns:repeat(3,1fr)}.watch-tiles .tile:first-child{grid-column:1/-1}.watch-tiles .tile:first-child .l{min-height:0}.watch-tiles .tile:first-child .d{display:block}
+  .watch-tiles .tile:not(:first-child) .v{font-size:22px}
   .seg{width:100%}.seg button{flex:1;text-align:center;padding:9px 4px}
   .row{grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:12px 13px;align-items:start}.t{padding-top:2px;font-size:13px}
   .ic{display:none}

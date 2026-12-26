@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0F1A5A">
-<title>CHAMPION · Хто доєднався</title>
+<title>CHAMPION · Сайт власника</title>
 <link rel="icon" href="mark.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
@@ -38,10 +38,15 @@
 <div class="wrap" id="app" hidden>
   <header>
     <img src="mark.png" alt="" width="44" height="44">
-    <div class="brand">CHAMPION<small>Хто доєднався</small></div>
+    <div class="brand">CHAMPION<small id="where">Хто доєднався</small></div>
     <div class="live" id="live"><i></i><span>Завантажую…</span></div>
     <button id="exit">Вийти</button>
   </header>
+  <nav class="seg tabs" id="tabs" aria-label="Розділи">
+    <button data-t="people" aria-pressed="true">Хто доєднався</button>
+    <button data-t="watch" aria-pressed="false">Сторож<i class="alarm" id="alarm" hidden></i></button>
+  </nav>
+  <div id="people">
   <section class="tiles" id="tiles" aria-label="Підсумок"></section>
   <div class="cols">
     <section class="side phones" id="phones" hidden>
@@ -67,6 +72,22 @@
       <p>У скількох дітей батьки вже в додатку</p>
       <div id="coaches"></div>
     </aside>
+  </div>
+  </div>
+  <div id="watch" hidden>
+    <section class="tiles watch-tiles" id="w-tiles" aria-label="Стан додатка"></section>
+    <div class="cols">
+      <section class="side space" id="w-space" aria-label="Місце в базі"></section>
+      <section class="main">
+        <div class="bar"><h2>Що сталося</h2></div>
+        <div id="w-feed"></div>
+      </section>
+      <aside class="side coaches">
+        <h2>Що перевіряє</h2>
+        <p>Кожні 5 хвилин, цілодобово</p>
+        <div id="w-checks"></div>
+      </aside>
+    </div>
   </div>
   <p class="sr" id="say" role="status"></p>
 </div>
