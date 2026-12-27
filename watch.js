@@ -1,4 +1,4 @@
-/** Чиста логіка вкладки «Сторож»: місце в базі, прогноз, стан, стрічка. Без DOM — тести в tests/panel. */
+/** Чиста логіка вкладки «Безпека»: місце в базі, прогноз, стан, стрічка. Без DOM — тести в tests/panel. */
 import { clock, dayKey, dayLabel } from './logic.js';
 
 const DAY = 86_400_000;
@@ -44,7 +44,7 @@ export function space(data) {
   const level = data.checks.find((c) => c.key === 'db')?.level ?? 'ok';
   return {
     level, pct: Math.min(100, pct), shown: percent(last.db, DB_LIMIT), size: `${mb(last.db)} з ${mb(DB_LIMIT)}`,
-    grows: !f ? 'Прогноз з’явиться, коли сторож попрацює тиждень.'
+    grows: !f ? 'Прогноз з’явиться через тиждень перевірок.'
       : !f.perDay ? 'За останній місяць база не виросла.'
         : `Росте приблизно на ${mb(f.perDay * 30)} за місяць. Вистачить ${lasts(f.daysLeft)}.`,
     act: level === 'bad' ? 'Переходьте на платну версію: сайт supabase.com, розділ Billing.'
@@ -54,11 +54,11 @@ export function space(data) {
   };
 }
 
-/** Головне: працює / є проблема / сторож мовчить */
+/** Головне: працює / є проблема / перевірки зупинились */
 export function status(data, now) {
   const at = data.last_tick ? Date.parse(data.last_tick) : null;
   if (!at) return { level: 'warn', text: 'Ще не запущено', note: 'Перша перевірка — за кілька хвилин' };
-  if (now - at > STALE) return { level: 'bad', text: 'Сторож мовчить', note: 'Давно не було перевірок. Напишіть мені' };
+  if (now - at > STALE) return { level: 'bad', text: 'Перевірки зупинились', note: 'Стан додатка зараз невідомий. Напишіть мені' };
   const broken = data.checks.filter((c) => c.level === 'bad');
   const soft = data.checks.filter((c) => c.level === 'warn');
   if (broken.length) return { level: 'bad', text: 'Є проблема', note: broken.map((c) => c.label).join(', ') };

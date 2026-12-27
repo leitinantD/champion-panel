@@ -194,7 +194,7 @@ function load() {
     try {
       const [d, w] = await Promise.all([
         rpc('club_activity', { p_days: state.days, p_known: state.data?.mark ?? null }),
-        // Сторож не відповів — «Хто доєднався» працює далі
+        // Вкладка «Безпека» не відповіла — «Хто доєднався» працює далі
         rpc('watch_panel', {}).catch((e) => { if (e.status === 401) throw e; return null; }),
       ]);
       if (w) state.watch = w;
@@ -342,7 +342,7 @@ function drawCoaches() {
 
 function drawWatch(now) {
   const w = state.watch;
-  const st = w ? status(w, now) : { level: 'warn', text: 'Немає даних', note: 'Сторож не відповідає, пробую ще' };
+  const st = w ? status(w, now) : { level: 'warn', text: 'Немає даних', note: 'Сервер не відповідає, пробую ще' };
   $('alarm').hidden = st.level === 'ok';
   if (!w) {
     $('w-tiles').replaceChildren(el('div', 'tile', el('div', 'l', 'Зараз'), el('div', `v ${st.level}`, st.text), el('div', 'd', st.note)));

@@ -104,7 +104,7 @@ button.row:hover{background:rgba(255,255,255,.035)}
 .login .note{font-size:14px;margin-top:18px}
 [hidden]{display:none!important}
 
-/* Сторож */
+/* Безпека */
 .tabs{display:inline-flex;margin-bottom:20px}
 .tabs button{position:relative}
 .alarm{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#FF8F8F}
