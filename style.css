@@ -92,6 +92,18 @@ button.row:hover{background:rgba(255,255,255,.035)}
 .dl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:15px}
 .dl b{font-weight:600;font-variant-numeric:tabular-nums}
 .big+.dl{margin-top:10px}
+.bars{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.bars li{display:flex;flex-direction:column;justify-content:flex-end}
+.bars b{font-weight:600;margin-bottom:3px}
+.bars i{min-height:3px;margin:0 2px;border-radius:4px 4px 0 0;background:var(--blue)}
+.bars span{border-top:1px solid rgba(255,255,255,.22);padding-top:4px;color:var(--text2)}
+.zero b{font-weight:400;color:var(--text3)}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 0;margin-bottom:4px;font-size:14px;color:var(--text2)}
+.dt:hover .r{color:var(--text)}
+.dlist{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin-bottom:8px}
+.dlist[hidden]{display:none}
+.dlist .dl{padding:4px 0;color:var(--text2)}.dlist .dl b{color:var(--text)}.dlist .zero b{font-weight:400;color:var(--text3)}
+.dlist .mo{color:var(--text);font-weight:600}.dlist .dl+.mo{margin-top:10px}
 .downloads .co{margin-top:8px;padding-bottom:0}
 
 .login{max-width:380px;margin:0 auto;padding:9vh 22px 32px;text-align:center}

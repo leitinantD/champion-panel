@@ -321,17 +321,47 @@ function drawFeed(now) {
   $('more').hidden = !state.data.more;
 }
 
+/** Числа підписано над кожним стовпчиком: на телефоні навести нема чим */
+function dayBars(days) {
+  return el('ol', 'bars', ...days.map((d) => {
+    const bar = el('i');
+    bar.style.height = `${Math.round(d.share * 72)}px`;
+    const li = el('li', d.n ? '' : 'zero', el('b', '', d.n === null ? '–' : String(d.n)), d.n ? bar : null, el('span', '', String(d.num)));
+    li.title = d.n === null ? `${d.date}: звіту ще немає` : `${d.date}: ${d.n}`;
+    return li;
+  }));
+}
+
+function dayList(months) {
+  const line = (cls, label, n) => el('div', cls, el('span', '', label), el('b', '', n === null ? 'звіту ще немає' : String(n)));
+  const box = el('div', 'dlist', ...months.flatMap((m) => [line('dl mo', m.name, m.total), ...m.days.map((d) => line(d.n ? 'dl' : 'dl zero', d.date, d.n))]));
+  box.id = 'dl-days';
+  box.hidden = !state.open.has('dl-days');
+  return box;
+}
+
+function daysToggle(range) {
+  const b = el('button', 'dt', el('span', '', range), el('span', 'r', 'Усі дні', icon('M6 9.500l6 6 6-6')));
+  b.dataset.key = 'dl-days';
+  b.setAttribute('aria-expanded', String(state.open.has('dl-days')));
+  b.setAttribute('aria-controls', 'dl-days');
+  return b;
+}
+
 function drawDownloads(now) {
   const v = downloadsView(state.downloads, now);
   $('downloads').hidden = !v;
   if (!v) return;
+  const focus = document.activeElement?.dataset?.key === 'dl-days';
   $('downloads').replaceChildren(
     el('h2', '', 'Скачування'),
     el('p', v.late ? 'act' : '', v.note),
     el('div', 'big', String(v.total), el('small', '', 'скачали вперше')),
+    ...(v.days ? [dayBars(v.days.chart), daysToggle(v.days.range), dayList(v.days.months)] : []),
     ...v.rows.map(([label, n]) => el('div', 'dl', el('span', '', label), el('b', '', String(n)))),
     el('div', 'co', el('div', '', el('span', '', 'Зараз увійшли з iPhone'), el('em', '', v.entered.text)), v.entered.of ? meter(v.entered.n, v.entered.of) : null),
   );
+  if (focus) $('downloads').querySelector('.dt')?.focus({ preventScroll: true });
 }
 
 function drawPhones() {
@@ -443,15 +473,17 @@ $('seg').onclick = (e) => {
   for (const x of $('seg').children) x.setAttribute('aria-pressed', String(x === b));
   drawFeed(Date.now());
 };
-$('feed').onclick = (e) => {
-  const b = e.target.closest('button.row');
+/** Розгорнути чи згорнути: пам’ятаємо, бо кожне оновлення малює блок наново */
+function toggle(b) {
   if (!b) return;
   const open = !state.open.has(b.dataset.key);
   if (open) state.open.add(b.dataset.key);
   else state.open.delete(b.dataset.key);
   b.setAttribute('aria-expanded', String(open));
   b.nextElementSibling.hidden = !open;
-};
+}
+$('feed').onclick = (e) => toggle(e.target.closest('button.row'));
+$('downloads').onclick = (e) => toggle(e.target.closest('button.dt'));
 $('more').onclick = async (e) => {
   const b = e.currentTarget;
   b.disabled = true;

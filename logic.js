@@ -4,6 +4,7 @@ const HOUR = 3_600_000;
 const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
 const timeFmt = new Intl.DateTimeFormat('uk-UA', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+const MONTH_NAMES = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 
 /** «2026-12-24» за київським часом */
 export const dayKey = (ms) => dayFmt.format(ms);
@@ -62,6 +63,41 @@ export function phoneShares(phones) {
   return { total, rows: PHONES.map(([kind, label]) => ({ kind, label, n: phones[kind], pct: total ? Math.round((phones[kind] / total) * 100) : 0 })) };
 }
 
+const CHART_DAYS = 14;
+const dateText = (key) => `${Number(key.slice(8))} ${MONTHS[Number(key.slice(5, 7)) - 1]}`;
+
+/**
+ * Скачування по днях: графік — останні 14 днів, список — усі дні за місяцями, найновіші вгорі.
+ * Дні йдуть підряд; звіту за день ще немає — n: null, а не нуль. Стара відповідь сервера без днів — null
+ */
+export function downloadDays(days, now) {
+  if (!days?.length) return null;
+  const got = new Map(days.map((d) => [d.day, d.first]));
+  const all = [];
+  for (let at = Date.parse(days.at(-1).day); at >= Date.parse(days[0].day); at -= 24 * HOUR) {
+    const key = new Date(at).toISOString().slice(0, 10);
+    all.push({ key, date: dateText(key), n: got.get(key) ?? null });
+  }
+  const chart = all.slice(0, CHART_DAYS).reverse();
+  const top = Math.max(1, ...chart.map((d) => d.n ?? 0));
+  const [from, to] = [chart[0], chart.at(-1)];
+  const months = [];
+  for (const d of all) {
+    const id = d.key.slice(0, 7);
+    if (months.at(-1)?.id !== id) {
+      const year = id.slice(0, 4);
+      months.push({ id, name: MONTH_NAMES[Number(id.slice(5)) - 1] + (year === dayKey(now).slice(0, 4) ? '' : ` ${year}`), total: 0, days: [] });
+    }
+    months.at(-1).total += d.n ?? 0;
+    months.at(-1).days.push(d);
+  }
+  return {
+    range: from.key === to.key ? to.date : from.key.slice(0, 7) === to.key.slice(0, 7) ? `${Number(from.key.slice(8))}–${to.date}` : `${from.date} – ${to.date}`,
+    chart: chart.map((d) => ({ ...d, num: Number(d.key.slice(8)), share: (d.n ?? 0) / top })),
+    months,
+  };
+}
+
 /** Блок «Скачування»: null — звітів Apple ще немає. День Apple закінчується о 10:00 за Києвом, звіт — ще за 8 годин */
 export function downloadsView(d, now) {
   if (!d?.last_day) return null;
@@ -72,6 +108,7 @@ export function downloadsView(d, now) {
     total: d.total,
     note: late ? `Apple не віддає нових звітів. Останній — за ${day}` : 'iPhone, за звітами App Store',
     late,
+    days: downloadDays(d.days, now),
     rows: [[day, d.last], ['За 7 днів', d.week], ['Скачали повторно', d.again]],
     // Увійшли з іншого джерела, ніж скачування: може бути й більше — тоді без частки
     entered: { n: d.entered, of: known ? d.total : 0, text: known ? `${d.entered} з ${d.total}` : String(d.entered) },
