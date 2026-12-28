@@ -62,6 +62,22 @@ export function phoneShares(phones) {
   return { total, rows: PHONES.map(([kind, label]) => ({ kind, label, n: phones[kind], pct: total ? Math.round((phones[kind] / total) * 100) : 0 })) };
 }
 
+/** Блок «Скачування»: null — звітів Apple ще немає. День Apple закінчується о 10:00 за Києвом, звіт — ще за 8 годин */
+export function downloadsView(d, now) {
+  if (!d?.last_day) return null;
+  const late = now - Date.parse(d.last_day) > 4 * 24 * HOUR;
+  const day = dayLabel(d.last_day, now);
+  const known = d.entered <= d.total;
+  return {
+    total: d.total,
+    note: late ? `Apple не віддає нових звітів. Останній — за ${day}` : 'iPhone, за звітами App Store',
+    late,
+    rows: [[day, d.last], ['За 7 днів', d.week], ['Скачали повторно', d.again]],
+    // Увійшли з іншого джерела, ніж скачування: може бути й більше — тоді без частки
+    entered: { n: d.entered, of: known ? d.total : 0, text: known ? `${d.entered} з ${d.total}` : String(d.entered) },
+  };
+}
+
 function parentItem(p) {
   const text = p.self
     ? p.first ? 'тепер у додатку, дитину додано самостійно' : 'ще одна дитина, додано самостійно'

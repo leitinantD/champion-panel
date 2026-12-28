@@ -1,11 +1,12 @@
 import { PUBLIC_KEY, URL_BASE } from './config.js';
 import { backup, eventDays, MARKS, mark, space, status, weekCounts } from './watch.js';
-import { buildItems, byDay, clock, dayLabel, kidsWord, matches, normalizePhone, phoneShares, todayCounts } from './logic.js';
+import { buildItems, byDay, clock, dayLabel, downloadsView, kidsWord, matches, normalizePhone, phoneShares, todayCounts } from './logic.js';
 
 const $ = (id) => document.getElementById(id);
 const SESSION = 'champion.panel.session';
 const SEEN = 'champion.panel.seen';
 const EVERY = 20_000;
+const DOWNLOADS_EVERY = 5 * 60_000; // звіт Apple — раз на добу, частіше питати ні до чого
 
 // ---------- Елементи: тексти з бази йдуть лише через textContent ----------
 function el(tag, cls, ...kids) {
@@ -103,7 +104,9 @@ function showLogin(text = '') {
   state.data = null;
   state.items = [];
   state.watch = null;
-  for (const id of ['tiles', 'feed', 'coaches', 'phones-list', 'w-tiles', 'w-space', 'w-feed', 'w-checks']) $(id).replaceChildren(); // імена не лишаються на сторінці
+  state.downloads = null;
+  state.downloadsAt = 0;
+  for (const id of ['tiles', 'feed', 'coaches', 'downloads', 'phones-list', 'w-tiles', 'w-space', 'w-feed', 'w-checks']) $(id).replaceChildren(); // імена не лишаються на сторінці
   $('app').hidden = true;
   $('login').hidden = false;
   $('phone-form').hidden = false;
@@ -170,7 +173,7 @@ async function signOut(text) {
 $('exit').onclick = () => signOut();
 
 // ---------- Дані ----------
-const state = { tab: 'people', watch: null, days: 14, data: null, items: [], filter: 'all', open: new Set(), seen: 0, error: false, at: 0 };
+const state = { tab: 'people', watch: null, downloads: null, downloadsAt: 0, days: 14, data: null, items: [], filter: 'all', open: new Set(), seen: 0, error: false, at: 0 };
 let timer;
 let loading = null;
 
@@ -192,12 +195,17 @@ async function rpc(name, body) {
 function load() {
   loading ??= (async () => {
     try {
-      const [d, w] = await Promise.all([
+      const [d, w, dl] = await Promise.all([
         rpc('club_activity', { p_days: state.days, p_known: state.data?.mark ?? null }),
         // Вкладка «Безпека» не відповіла — «Хто доєднався» працює далі
         rpc('watch_panel', {}).catch((e) => { if (e.status === 401) throw e; return null; }),
+        Date.now() - state.downloadsAt < DOWNLOADS_EVERY ? null : rpc('store_downloads_panel', {}).catch((e) => { if (e.status === 401) throw e; return null; }),
       ]);
       if (w) state.watch = w;
+      if (dl) {
+        state.downloads = dl;
+        state.downloadsAt = Date.now();
+      }
       state.watchError = !w;
       if (!d.same) {
         const known = state.data && new Set(state.items.map((i) => i.key));
@@ -313,6 +321,19 @@ function drawFeed(now) {
   $('more').hidden = !state.data.more;
 }
 
+function drawDownloads(now) {
+  const v = downloadsView(state.downloads, now);
+  $('downloads').hidden = !v;
+  if (!v) return;
+  $('downloads').replaceChildren(
+    el('h2', '', 'Скачування'),
+    el('p', v.late ? 'act' : '', v.note),
+    el('div', 'big', String(v.total), el('small', '', 'скачали вперше')),
+    ...v.rows.map(([label, n]) => el('div', 'dl', el('span', '', label), el('b', '', String(n)))),
+    el('div', 'co', el('div', '', el('span', '', 'Зараз увійшли з iPhone'), el('em', '', v.entered.text)), v.entered.of ? meter(v.entered.n, v.entered.of) : null),
+  );
+}
+
 function drawPhones() {
   const s = phoneShares(state.data.phones);
   $('phones').hidden = !s?.total;
@@ -398,6 +419,7 @@ function draw() {
   if (!state.data) return;
   const now = Date.now();
   drawTiles(now);
+  drawDownloads(now);
   drawPhones();
   drawFeed(now);
   drawCoaches();

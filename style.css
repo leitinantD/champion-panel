@@ -35,7 +35,7 @@ header img{width:44px;height:44px;object-fit:contain}
 
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:auto 1fr;gap:22px;align-items:start}
 .main{grid-column:1;grid-row:1/-1}
-.phones{grid-column:2;grid-row:1}
+.stats{grid-column:2;grid-row:1;display:grid;gap:22px}
 .coaches{grid-column:2}
 h2{font-size:20px;font-weight:600;margin:0}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -88,6 +88,12 @@ button.row:hover{background:rgba(255,255,255,.035)}
 .pr b{font-weight:600}
 .pr em{font-style:normal;color:var(--text2);font-size:14px;text-align:right}
 
+.downloads p.act{color:#FBE39A}
+.dl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:15px}
+.dl b{font-weight:600;font-variant-numeric:tabular-nums}
+.big+.dl{margin-top:10px}
+.downloads .co{margin-top:8px;padding-bottom:0}
+
 .login{max-width:380px;margin:0 auto;padding:9vh 22px 32px;text-align:center}
 .login img{width:92px;height:92px;object-fit:contain}
 .login h1{font-size:25px;font-weight:600;margin:18px 0 6px}
@@ -123,8 +129,8 @@ button.row:hover{background:rgba(255,255,255,.035)}
 .ck i.ok{background:var(--green)}.ck i.warn{background:var(--gold)}.ck i.bad{background:#FF8F8F}
 .ck em{margin-left:auto;font-style:normal;color:var(--text2);font-size:14px;text-align:right}
 .space{grid-column:2;grid-row:1}
-.space .big{font-size:32px;font-weight:600;letter-spacing:-.6px;line-height:1.1;margin:10px 0 2px}
-.space .big small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--text2);margin-left:6px}
+.big{font-size:32px;font-weight:600;letter-spacing:-.6px;line-height:1.1;margin:10px 0 2px}
+.big small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--text2);margin-left:6px}
 .gauge{position:relative;margin:16px 0 26px}
 .gauge .meter{height:12px;border-radius:6px}
 .gauge .meter b{border-radius:6px;min-width:4px}
@@ -138,7 +144,7 @@ button.row:hover{background:rgba(255,255,255,.035)}
 .files{border-top:1px solid var(--line);padding-top:11px;display:flex;justify-content:space-between;gap:10px;font-size:15px}
 .files em{font-style:normal;color:var(--text2);font-size:14px}
 
-@media (max-width:1020px){.space{grid-column:1;grid-row:auto}.watch-tiles{grid-template-columns:1fr 1fr}.cols{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.main,.phones,.coaches{grid-column:1;grid-row:auto}.tile.wide{grid-column:1/-1;order:-1}.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1020px){.space{grid-column:1;grid-row:auto}.watch-tiles{grid-template-columns:1fr 1fr}.cols{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.main,.stats,.coaches{grid-column:1;grid-row:auto}.tile.wide{grid-column:1/-1;order:-1}.tiles{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){
   .wrap{padding:16px 16px 44px}
   header{gap:11px}
